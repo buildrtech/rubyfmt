@@ -102,6 +102,39 @@ impl<'src> AbstractTokenTarget<'src> for BreakableEntry<'src> {
                 for t in self.tokens {
                     t.write_multi_line(out);
                 }
+                if self.delims.has_trailing_comma() {
+                    let mut insert_pos = out.len();
+                    while insert_pos > 0 {
+                        match &out[insert_pos - 1] {
+                            ConcreteLineTokenAndTargets::ConcreteLineToken(
+                                ConcreteLineToken::HardNewLine
+                                | ConcreteLineToken::Indent { .. },
+                            ) => {
+                                insert_pos -= 1;
+                            }
+                            _ => break,
+                        }
+                    }
+
+                    if insert_pos > 1 {
+                        let prev = &out[insert_pos - 1];
+                        let is_content = !matches!(
+                            prev,
+                            ConcreteLineTokenAndTargets::ConcreteLineToken(
+                                ConcreteLineToken::Delim { .. }
+                                | ConcreteLineToken::Comment { .. }
+                            )
+                        );
+                        if is_content {
+                            out.insert(
+                                insert_pos,
+                                ConcreteLineTokenAndTargets::ConcreteLineToken(
+                                    ConcreteLineToken::Comma,
+                                ),
+                            );
+                        }
+                    }
+                }
                 out.push(self.delims.multi_line_close().into());
             }
             ConvertType::SingleLine => {
