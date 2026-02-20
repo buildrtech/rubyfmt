@@ -4,9 +4,11 @@
 
 **Goal:** Enforce trailing commas on multi-line comma-separated expressions (method calls, arrays, hashes) while preserving the existing behavior of stripping them from single-line expressions.
 
-**Architecture:** Add a `trailing_comma` flag to `BreakableDelims`. During multi-line rendering in `BreakableEntry::write_tokens`, inject a `Comma` token before the closing delimiter when the flag is set and the entry has content. Introduce a new `for_method_def()` delimiter to distinguish method definitions (where trailing commas are a syntax error) from method calls.
+**Architecture:** Add a `trailing_comma` flag to `BreakableDelims`. During multi-line rendering in `BreakableEntry::write_tokens`, inject a `Comma` token before the closing delimiter when the flag is set and the entry has content. Introduce a new `for_method_def()` delimiter to distinguish method definitions (where trailing commas are a syntax error) from method calls. Add a fixture regeneration script to minimize merge conflicts when pulling upstream changes.
 
 **Tech Stack:** Rust, ruby-prism parser, rubyfmt internals
+
+**Fork maintenance note:** This project is a fork of rubyfmt. The code changes (3 files) are small and isolated. Test fixture updates should NOT be maintained by hand — use `script/update_fixtures.sh` to regenerate expected files after any upstream merge.
 
 ---
 
@@ -265,62 +267,107 @@ git commit -m "Inject trailing comma in multi-line breakable entries"
 
 ---
 
-### Task 4: Update existing test fixtures
+### Task 4: Add fixture regeneration script
 
 **Files:**
-- Modify: All `fixtures/**/*_expected.rb` files that have multi-line comma-separated lists inside `()`, `[]`, or `{}`
+- Create: `script/update_fixtures.sh`
 
-**Step 1: Build the binary**
-
-Run: `cargo build`
-
-**Step 2: Auto-update expected files by running rubyfmt on each actual file**
-
-For each fixture pair, run the formatter on the `_actual.rb` file and compare with `_expected.rb`. Where they differ, update the expected file:
+**Step 1: Create the script**
 
 ```bash
-# From the project root:
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Regenerate all _expected.rb fixture files by running rubyfmt on _actual.rb files.
+# Use this after pulling upstream changes or after modifying formatting behavior.
+
+cd "$(git rev-parse --show-toplevel)"
+
 cargo build
+
+binary="./target/debug/rubyfmt-main"
+updated=0
+failed=0
+
 for actual in fixtures/small/*_actual.rb fixtures/large/*_actual.rb; do
   expected="${actual/_actual.rb/_expected.rb}"
-  if [ -f "$expected" ]; then
-    ./target/debug/rubyfmt-main "$actual" > /tmp/rubyfmt_out.rb 2>/dev/null
-    if [ $? -eq 0 ]; then
-      cp /tmp/rubyfmt_out.rb "$expected"
+  if [ ! -f "$expected" ]; then
+    continue
+  fi
+
+  if output=$("$binary" "$actual" 2>/dev/null); then
+    echo "$output" > "$expected"
+    ((updated++))
+  else
+    echo "FAILED: $actual"
+    ((failed++))
+  fi
+done
+
+echo ""
+echo "Updated $updated fixture(s)."
+if [ "$failed" -gt 0 ]; then
+  echo "Failed to process $failed fixture(s)."
+  exit 1
+fi
+
+# Verify idempotency
+echo ""
+echo "Verifying idempotency..."
+not_idempotent=0
+for expected in fixtures/small/*_expected.rb fixtures/large/*_expected.rb; do
+  if idempotent_output=$("$binary" "$expected" 2>/dev/null); then
+    if ! diff -q <(echo "$idempotent_output") "$expected" > /dev/null 2>&1; then
+      echo "NOT IDEMPOTENT: $expected"
+      diff <(echo "$idempotent_output") "$expected" || true
+      ((not_idempotent++))
     fi
   fi
 done
+
+if [ "$not_idempotent" -gt 0 ]; then
+  echo "$not_idempotent fixture(s) are not idempotent!"
+  exit 1
+else
+  echo "All fixtures are idempotent."
+fi
 ```
 
-**Step 3: Verify idempotency — running rubyfmt on expected files should produce identical output**
+**Step 2: Make it executable**
+
+Run: `chmod +x script/update_fixtures.sh`
+
+**Step 3: Commit**
 
 ```bash
-fail=0
-for expected in fixtures/small/*_expected.rb fixtures/large/*_expected.rb; do
-  ./target/debug/rubyfmt-main "$expected" > /tmp/rubyfmt_idempotent.rb 2>/dev/null
-  if [ $? -eq 0 ] && ! diff -q "$expected" /tmp/rubyfmt_idempotent.rb > /dev/null 2>&1; then
-    echo "NOT IDEMPOTENT: $expected"
-    diff "$expected" /tmp/rubyfmt_idempotent.rb
-    fail=1
-  fi
-done
-[ $fail -eq 0 ] && echo "All fixtures are idempotent"
+git add script/update_fixtures.sh
+git commit -m "Add fixture regeneration script for fork maintenance"
 ```
 
-Expected: All fixtures are idempotent.
+---
 
-**Step 4: Run the full test suite**
+### Task 5: Update existing test fixtures
+
+**Files:**
+- Modify: All `fixtures/**/*_expected.rb` files affected by trailing comma changes
+
+**Step 1: Run the fixture regeneration script**
+
+Run: `./script/update_fixtures.sh`
+Expected: All fixtures updated and idempotent.
+
+**Step 2: Run the full test suite**
 
 Run: `cargo test 2>&1 | tail -20`
 Expected: All tests pass.
 
-**Step 5: Review the diffs to sanity-check the changes**
+**Step 3: Review the diffs to sanity-check the changes**
 
 Run: `git diff fixtures/ | head -200`
 
 Verify that the changes are all trailing comma additions in multi-line expressions, and that no single-line expressions or method definitions have gained trailing commas.
 
-**Step 6: Commit**
+**Step 4: Commit**
 
 ```bash
 git add fixtures/
@@ -329,7 +376,7 @@ git commit -m "Update test fixtures for trailing comma enforcement"
 
 ---
 
-### Task 5: Add new test fixtures for trailing comma behavior
+### Task 6: Add new test fixtures for trailing comma behavior
 
 **Files:**
 - Create: `fixtures/small/trailing_comma_multiline_array_actual.rb`
@@ -434,7 +481,7 @@ bar(
 ```
 
 `trailing_comma_multiline_call_expected.rb`:
-Run rubyfmt on the actual file to generate. Should show trailing commas on all multi-line calls.
+Run rubyfmt on the actual file to generate the expected output. Should show trailing commas on all multi-line calls.
 
 **Step 4: Create single-line fixture (trailing commas stripped)**
 
@@ -471,7 +518,7 @@ git commit -m "Add test fixtures for trailing comma enforcement"
 
 ---
 
-### Task 6: Edge case validation
+### Task 7: Edge case validation
 
 **Step 1: Verify method definitions do NOT get trailing commas**
 
