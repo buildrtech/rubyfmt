@@ -44,7 +44,7 @@ class Foo
     <<~MESSAGE,
       Something bad happened! Aaahhh!
     MESSAGE
-    String
+    String,
   )
 end
 

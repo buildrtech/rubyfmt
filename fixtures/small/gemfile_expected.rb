@@ -22,5 +22,5 @@ scope(
 = bars.id"
       )
       .select("foos.*, COUNT(bars.id) count")
-  }
+  },
 )

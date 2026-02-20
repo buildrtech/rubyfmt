@@ -3,7 +3,7 @@ assert_equal(
   T.cast(T.must(pages[1]&.elements)[0], Name::Spacing::To::Extend::CodeQuality::AcrossManyLines).table[
     :line_items
   ]
-    .length
+    .length,
 )
 
 foo.bar[some_really_long_index][another_really_long_index]
@@ -12,7 +12,7 @@ foo.bar[some_really_long_index][another_really_long_index]
 
 result.data[
   :first_key,
-  :second_key
+  :second_key,
 ]
   .transform
   .process

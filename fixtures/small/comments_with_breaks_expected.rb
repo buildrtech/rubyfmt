@@ -57,5 +57,5 @@ T.let(
   [
     T::Hash[Stuff]
   ],
-  T::Hash[Stuff]
+  T::Hash[Stuff],
 )

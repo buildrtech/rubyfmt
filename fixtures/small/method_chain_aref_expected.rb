@@ -1,13 +1,13 @@
 A::Constant::With::A::Singleton::Method.that_calls_another_method(
   formatted: true,
   onto: 0,
-  multiple: "lines"
+  multiple: "lines",
 )[0]
 
 A::Constant::With::A::Singleton::Method.that_calls_another_method(
   formatted: true,
   onto: 0,
-  multiple: "lines"
+  multiple: "lines",
 )[0]
   .another_call
 
@@ -20,7 +20,7 @@ matrix[0][1].to_s
 A::Constant::With::A::Singleton::Method.that_calls_another_method(
   formatted: true,
   onto: 0,
-  multiple: "lines"
+  multiple: "lines",
 )[0]
   .second_call[1]
   .third_call
@@ -31,5 +31,5 @@ foo&.bar(
 
 hash.fetch(
   key,
-  default_value
+  default_value,
 )[0].process

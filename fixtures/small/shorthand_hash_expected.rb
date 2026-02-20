@@ -5,5 +5,5 @@ single_line = {a:, b:}
 
 multi_line = {
   a:,
-  b:
+  b:,
 }

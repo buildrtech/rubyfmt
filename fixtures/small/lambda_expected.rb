@@ -19,6 +19,6 @@ lambda { |x| x }
 ) {
   {
     foo: foo,
-    bar: bar
+    bar: bar,
   }
 }

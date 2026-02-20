@@ -7,7 +7,7 @@ x.config = {
   # First setting
   debug: true,
   # Second setting
-  verbose: false
+  verbose: false,
 }
 
 y.options = {

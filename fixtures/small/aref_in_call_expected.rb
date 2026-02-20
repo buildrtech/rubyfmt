@@ -16,5 +16,5 @@ Array[
   @root_fragment,
   @lemon_tea_fragment,
   @green_tea_fragment,
-  @cake_fragment
+  @cake_fragment,
 ].sort_by(&:name)

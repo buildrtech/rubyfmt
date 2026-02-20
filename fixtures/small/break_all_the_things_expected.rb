@@ -27,5 +27,5 @@ a = [
   fqewfqwef,
   qwefqwefewq,
   qwefqwef,
-  qewfweq
+  qewfweq,
 ]

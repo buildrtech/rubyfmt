@@ -1,6 +1,6 @@
 ThingToCall.call(
   require: "not a regular require",
-  other: "value"
+  other: "value",
 )
 
 require = bees!
@@ -8,7 +8,7 @@ foo(require: bar)
 
 {
   :require => foo,
-  :other => 1
+  :other => 1,
 }
 
 "require#{foo}"

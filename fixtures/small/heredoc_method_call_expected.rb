@@ -27,7 +27,7 @@ class William::Carlos::Williams
         Icarus drowning
       LANDSCAPE
     ),
-    Williams
+    Williams,
   )
 end
 
