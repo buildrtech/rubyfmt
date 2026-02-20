@@ -16,6 +16,7 @@ impl DelimiterPair {
 pub struct BreakableDelims {
     single_line: DelimiterPair,
     multi_line: DelimiterPair,
+    trailing_comma: bool,
 }
 
 impl BreakableDelims {
@@ -23,6 +24,15 @@ impl BreakableDelims {
         BreakableDelims {
             single_line: DelimiterPair::new("(", ")"),
             multi_line: DelimiterPair::new("(", ")"),
+            trailing_comma: true,
+        }
+    }
+
+    pub fn for_method_def() -> Self {
+        BreakableDelims {
+            single_line: DelimiterPair::new("(", ")"),
+            multi_line: DelimiterPair::new("(", ")"),
+            trailing_comma: false,
         }
     }
 
@@ -30,6 +40,7 @@ impl BreakableDelims {
         BreakableDelims {
             single_line: DelimiterPair::new(" ", ""),
             multi_line: DelimiterPair::new(" [", "]"),
+            trailing_comma: false,
         }
     }
 
@@ -37,6 +48,7 @@ impl BreakableDelims {
         BreakableDelims {
             single_line: DelimiterPair::new(" ", ""),
             multi_line: DelimiterPair::new("(", ")"),
+            trailing_comma: false,
         }
     }
 
@@ -44,6 +56,7 @@ impl BreakableDelims {
         BreakableDelims {
             single_line: DelimiterPair::new(" |", "|"),
             multi_line: DelimiterPair::new(" |", "|"),
+            trailing_comma: false,
         }
     }
 
@@ -51,6 +64,7 @@ impl BreakableDelims {
         BreakableDelims {
             single_line: DelimiterPair::new("[", "]"),
             multi_line: DelimiterPair::new("[", "]"),
+            trailing_comma: true,
         }
     }
 
@@ -58,6 +72,7 @@ impl BreakableDelims {
         BreakableDelims {
             single_line: DelimiterPair::new(" ", ""),
             multi_line: DelimiterPair::new("", ""),
+            trailing_comma: false,
         }
     }
 
@@ -65,6 +80,7 @@ impl BreakableDelims {
         BreakableDelims {
             single_line: DelimiterPair::new("{", "}"),
             multi_line: DelimiterPair::new("{", "}"),
+            trailing_comma: true,
         }
     }
 
@@ -72,6 +88,7 @@ impl BreakableDelims {
         BreakableDelims {
             single_line: DelimiterPair::new("{", " }"),
             multi_line: DelimiterPair::new("{", "}"),
+            trailing_comma: false,
         }
     }
 
@@ -79,6 +96,7 @@ impl BreakableDelims {
         BreakableDelims {
             single_line: DelimiterPair::new("", ""),
             multi_line: DelimiterPair::new("", ""),
+            trailing_comma: false,
         }
     }
 
@@ -86,6 +104,7 @@ impl BreakableDelims {
         BreakableDelims {
             single_line: DelimiterPair::new("(", ")"),
             multi_line: DelimiterPair::new("(", ")"),
+            trailing_comma: false,
         }
     }
 
@@ -115,5 +134,9 @@ impl BreakableDelims {
 
     pub fn single_line_len(&self) -> usize {
         self.single_line.open.len() + self.single_line.close.len()
+    }
+
+    pub fn has_trailing_comma(&self) -> bool {
+        self.trailing_comma
     }
 }
