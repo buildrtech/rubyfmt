@@ -1386,7 +1386,7 @@ fn format_def_body<'src>(ps: &mut ParserState<'src>, def_node: prism::DefNode<'s
     ps.new_scope(|ps| {
         if let Some(parameters_node) = def_node.parameters() {
             ps.breakable_of(
-                BreakableDelims::for_method_call(),
+                BreakableDelims::for_method_def(),
                 |ps| {
                     ps.with_start_of_line(
                         false,
