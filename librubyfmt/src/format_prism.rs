@@ -1211,7 +1211,7 @@ fn format_find_pattern_node<'src>(
 
     ps.with_start_of_line(false, |ps| {
         ps.new_block(|ps| {
-            ps.breakable_of(BreakableDelims::for_array(), |ps| {
+            ps.breakable_of(BreakableDelims::for_pattern_array(), |ps| {
                 ps.emit_soft_indent();
                 ps.with_start_of_line(false, |ps| {
                     format_node(ps, find_pattern_node.left().as_node());
@@ -2078,7 +2078,7 @@ fn format_unary_operator<'src>(
             .receiver()
             .expect("Unary operators must have a receiver");
         if is_not_with_parens {
-            ps.breakable_of(BreakableDelims::for_method_call(), |ps| {
+            ps.breakable_of(BreakableDelims::for_parens(), |ps| {
                 ps.emit_soft_indent();
                 format_node(ps, receiver);
             });
@@ -2816,7 +2816,12 @@ fn format_array_node<'src>(ps: &mut ParserState<'src>, array_node: prism::ArrayN
             array_node.location().end_offset(),
         ) {
             ps.with_start_of_line(false, |ps| {
-                ps.breakable_of(BreakableDelims::for_array(), |ps| {
+                let delims = if is_word_array {
+                    BreakableDelims::for_word_array()
+                } else {
+                    BreakableDelims::for_array()
+                };
+                ps.breakable_of(delims, |ps| {
                     ps.wind_dumping_comments_until_offset(array_node.location().end_offset());
                 })
             })
@@ -2826,7 +2831,7 @@ fn format_array_node<'src>(ps: &mut ParserState<'src>, array_node: prism::ArrayN
         }
     } else if is_word_array {
         // For word arrays, preserve the original syntax
-        ps.breakable_of(BreakableDelims::for_array(), |ps| {
+        ps.breakable_of(BreakableDelims::for_word_array(), |ps| {
             ps.with_start_of_line(false, |ps| {
                 format_word_array_elements(
                     ps,
@@ -2988,7 +2993,7 @@ fn format_array_pattern_node<'src>(
 
     ps.with_start_of_line(false, |ps| {
         ps.new_block(|ps| {
-            ps.breakable_of(BreakableDelims::for_array(), |ps| {
+            ps.breakable_of(BreakableDelims::for_pattern_array(), |ps| {
                 for (i, element) in requireds.iter().enumerate() {
                     if i > 0 {
                         ps.emit_comma();
@@ -3615,9 +3620,9 @@ fn format_hash_pattern_node<'src>(
     let elements = hash_pattern_node.elements();
 
     let delims = if use_parens {
-        BreakableDelims::for_method_call()
+        BreakableDelims::for_parens()
     } else {
-        BreakableDelims::for_hash()
+        BreakableDelims::for_pattern_hash()
     };
 
     ps.with_start_of_line(false, |ps| {
@@ -4228,7 +4233,7 @@ fn format_lambda_node<'src>(ps: &mut ParserState<'src>, lambda_node: prism::Lamb
                 if block_parameters.parameters().is_some() || !block_parameters.locals().is_empty()
                 {
                     ps.emit_space();
-                    ps.breakable_of(BreakableDelims::for_method_call(), |ps| {
+                    ps.breakable_of(BreakableDelims::for_method_def(), |ps| {
                         format_block_parameters_names(
                             ps,
                             block_parameters.locals(),

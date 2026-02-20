@@ -98,6 +98,7 @@ impl<'src> AbstractTokenTarget<'src> for BreakableEntry<'src> {
     fn write_tokens(self, ct: ConvertType, out: &mut Vec<ConcreteLineTokenAndTargets<'src>>) {
         match ct {
             ConvertType::MultiLine => {
+                let entry_start = out.len();
                 out.push(self.delims.multi_line_open().into());
                 for t in self.tokens {
                     t.write_multi_line(out);
@@ -123,9 +124,60 @@ impl<'src> AbstractTokenTarget<'src> for BreakableEntry<'src> {
                             ConcreteLineTokenAndTargets::ConcreteLineToken(
                                 ConcreteLineToken::Delim { .. }
                                 | ConcreteLineToken::Comment { .. }
+                                | ConcreteLineToken::Comma
+                                | ConcreteLineToken::CommaSpace
+                                | ConcreteLineToken::HeredocClose { .. }
                             )
                         );
-                        if is_content {
+
+                        let mut arg_start = 1;
+                        let mut i = insert_pos;
+                        while i > 1 {
+                            i -= 1;
+                            match &out[i] {
+                                ConcreteLineTokenAndTargets::ConcreteLineToken(
+                                    ConcreteLineToken::Comma,
+                                ) => {
+                                    arg_start = i + 1;
+                                    break;
+                                }
+                                ConcreteLineTokenAndTargets::ConcreteLineToken(
+                                    ConcreteLineToken::Delim { .. },
+                                ) => {
+                                    arg_start = i + 1;
+                                    break;
+                                }
+                                _ => {}
+                            }
+                        }
+
+                        while arg_start < insert_pos {
+                            match &out[arg_start] {
+                                ConcreteLineTokenAndTargets::ConcreteLineToken(
+                                    ConcreteLineToken::HardNewLine
+                                    | ConcreteLineToken::Indent { .. },
+                                ) => arg_start += 1,
+                                _ => break,
+                            }
+                        }
+
+                        let starts_with_block_arg = matches!(
+                            out.get(arg_start),
+                            Some(ConcreteLineTokenAndTargets::ConcreteLineToken(
+                                ConcreteLineToken::DirectPart { part }
+                            )) if part == "&"
+                        );
+
+                        let has_existing_comma = out[entry_start..insert_pos].iter().any(|token| {
+                            matches!(
+                                token,
+                                ConcreteLineTokenAndTargets::ConcreteLineToken(
+                                    ConcreteLineToken::Comma,
+                                )
+                            )
+                        });
+
+                        if is_content && !starts_with_block_arg && has_existing_comma {
                             out.insert(
                                 insert_pos,
                                 ConcreteLineTokenAndTargets::ConcreteLineToken(

@@ -40,7 +40,7 @@ impl BreakableDelims {
         BreakableDelims {
             single_line: DelimiterPair::new(" ", ""),
             multi_line: DelimiterPair::new(" [", "]"),
-            trailing_comma: false,
+            trailing_comma: true,
         }
     }
 
@@ -68,6 +68,14 @@ impl BreakableDelims {
         }
     }
 
+    pub fn for_word_array() -> Self {
+        BreakableDelims {
+            single_line: DelimiterPair::new("[", "]"),
+            multi_line: DelimiterPair::new("[", "]"),
+            trailing_comma: false,
+        }
+    }
+
     pub fn for_when() -> Self {
         BreakableDelims {
             single_line: DelimiterPair::new(" ", ""),
@@ -81,6 +89,22 @@ impl BreakableDelims {
             single_line: DelimiterPair::new("{", "}"),
             multi_line: DelimiterPair::new("{", "}"),
             trailing_comma: true,
+        }
+    }
+
+    pub fn for_pattern_array() -> Self {
+        BreakableDelims {
+            single_line: DelimiterPair::new("[", "]"),
+            multi_line: DelimiterPair::new("[", "]"),
+            trailing_comma: false,
+        }
+    }
+
+    pub fn for_pattern_hash() -> Self {
+        BreakableDelims {
+            single_line: DelimiterPair::new("{", "}"),
+            multi_line: DelimiterPair::new("{", "}"),
+            trailing_comma: false,
         }
     }
 
